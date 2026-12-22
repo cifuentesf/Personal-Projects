@@ -101,28 +101,41 @@ Tiene que decir `Running`. Si `winget` falla, instala iTunes a mano desde <https
 
 SideStore es una app que queda en el iPhone y vuelve a firmar tus apps por Wi-Fi, sin el PC. Se instala con **iloader**, un programa para Windows que además deja lista la "llave de emparejamiento" (*pairing file*) que SideStore necesita.
 
+> **Estado a diciembre de 2026:** Apple retiró **LocalDevVPN** del App Store (9–10 de diciembre) y desde el 20 de noviembre rechaza el inicio de sesión de SideStore con su configuración de fábrica. En la prueba del 22 de diciembre (iloader 2.4.5, SideStore Stable) iloader instaló SideStore sin problemas, pero el inicio de sesión dentro de SideStore terminó en el error `-29004`. Mientras SideStore no lo corrija, lo que funciona es el **plan B** de más abajo: instalar SocialLite con iloader desde el PC.
+
 **Una sola vez:**
 
-1. **En el iPhone:** instala **LocalDevVPN** desde el App Store. Es una VPN que funciona solo dentro del teléfono: SideStore la usa para hablar con el propio iPhone, y tiene que estar encendida cada vez que SideStore instala o renueva algo.
+1. **En el iPhone:** instala **WireGuard** desde el App Store. Reemplaza a LocalDevVPN, que ya no está: es la VPN que funciona solo dentro del teléfono y que SideStore usa para hablar con el propio iPhone. Tiene que estar encendida cada vez que SideStore instala o renueva algo. Si alguna vez descargaste LocalDevVPN, todavía puedes bajarla desde *App Store → tu perfil → Compras* y usarla en lugar de WireGuard.
 2. **Si ya tenías SocialLite instalada con Sideloadly, bórrala** (mantén presionado el ícono → *Eliminar app*). Así no quedan dos copias ni se pasa del límite de 3 apps. Vas a tener que volver a iniciar sesión en Instagram, y los ajustes vuelven a los valores por defecto.
-3. **En el PC:** descarga iloader desde <https://github.com/nab138/iloader/releases> (el `.msi`). Según su autor, ese repositorio y iloader.app son las únicas descargas oficiales. No funciona en Windows de 32 bits ni en Windows 10 para ARM.
-4. Conecta el iPhone por cable, desbloquéalo y acepta **Confiar en este computador**.
-5. Abre iloader → **inicia sesión con tu Apple ID** (puede ser el mismo secundario de siempre) → elige **Install SideStore**.
-6. En iloader → **Manage Pairing File** → **Place** al lado de *SideStore*. Espera el mensaje verde de que quedó instalado.
+3. **En el PC:** revisa que *Apple Mobile Device Service* esté corriendo (sección 3.1) y descarga iloader desde <https://github.com/nab138/iloader/releases> (el `.msi`). Según su autor, ese repositorio y iloader.app son las únicas descargas oficiales. El `.msi` no trae firma de Windows, así que SmartScreen puede advertir: *Más información → Ejecutar de todas formas*. No funciona en Windows de 32 bits ni en Windows 10 para ARM.
+4. Conecta el iPhone por cable y desbloquéalo. Si aparece **Confiar en este computador**, acéptalo. Si el iPhone ya confiaba en el PC, el aviso no aparece y no hace falta.
+5. Abre iloader → **inicia sesión con tu Apple ID** (puede ser el mismo secundario de siempre). En *iDevice*, presiona **Refresh** hasta que aparezca tu iPhone y **haz clic sobre él** hasta que diga *Selected*: si no, iloader responde *You must select a device!*.
+6. En *Installers* elige **SideStore (Stable)**. iloader descarga, firma e instala SideStore y deja puesta la llave de emparejamiento: espera las tres marcas verdes (*Download*, *Sign & Install*, *Place Pairing File*).
 7. En el iPhone, si es la primera vez que instalas una app así, activa el **Modo de desarrollador** y **confía** en tu Apple ID (sección 3.3).
-8. Abre **LocalDevVPN** y enciéndela. Después abre **SideStore** e inicia sesión con el mismo Apple ID si te lo pide.
-9. **Instala SocialLite:** en Safari del iPhone abre el [enlace fijo](https://github.com/cifuentesf/Personal-Projects/releases/download/sociallite-ios/SocialLite.ipa) y descarga el archivo. En SideStore → **My Apps** → **+** → elige `SocialLite.ipa` en *Descargas*.
+8. **Conecta SideStore con WireGuard:** en SideStore → *Settings → User Customizations* → **Export WireGuard Config** → ábrelo con WireGuard y enciende el túnel. De vuelta en *User Customizations*, activa **EMProxy (WireGuard) Server**, cierra SideStore del todo, ábrelo y entra a *Settings → Developer Options* → **Start EMProxy**. Sin esto, *Refresh All* responde *unable to reach the device endpoint… DeviceEndpointNotInitialized*.
+9. **Inicia sesión en SideStore** (*My Apps* → **Refresh All** abre la pantalla de inicio de sesión) con el mismo Apple ID. Revisa que el correo lleve la **@**. Si falla, **no reintentes en seguida**: cada intento fallido deja otro registro colgado en Apple. Sigue los pasos de *Si el inicio de sesión falla*, más abajo.
+10. **Instala SocialLite:** en Safari del iPhone abre el [enlace fijo](https://github.com/cifuentesf/Personal-Projects/releases/download/sociallite-ios/SocialLite.ipa) y descarga el archivo. En SideStore → **My Apps** → **+** → elige `SocialLite.ipa` en *Descargas*.
 
 Si quieres que *Al día* también se renueve sola, instálala de la misma forma desde SideStore.
 
-**Cada semana:** con LocalDevVPN encendida y Wi-Fi, SideStore renueva en segundo plano. Para ir a la segura, ábrelo una vez por semana → **My Apps** → **Refresh All**. Ahí mismo se ven los días que le quedan a cada app.
+**Si el inicio de sesión en SideStore falla:**
 
-**Para actualizar SocialLite** cuando haya una versión nueva: descarga de nuevo el enlace fijo e instálalo encima desde **My Apps → +**.
+Estos ajustes se hacen en *Settings → User Customizations*. Nunca toques **Reset to Defaults** en *Anisette Client Configuration*, y si SideStore ofrece **revocar certificados** después de un intento fallido, responde que no.
+
+- **`ADI native error (-45063)`**: apaga **On-Device Anisette**, cierra SideStore del todo y ábrelo. En *Settings → Anisette Servers* elige **jkcoxson Mac Server** (`https://mac-ani.jkcoxson.com`). En *Anisette Client Configuration*, junto a *Remote Server Sync*, toca el botón chico **Fetch** y después **Save as Overrides** (no el botón grande *Save Overrides*). Luego **Reset adi.pb** con *Keep header customizations* marcado → **Reset & Sign Out**, cierra SideStore e inicia sesión una vez. Fuente: [SideStore #1765](https://github.com/SideStore/SideStore/issues/1765).
+- **`503 Service Temporarily Unavailable`**: Apple rechaza la identificación que dice `macOS;`. En *Anisette Client Configuration → Client Info*, cambia `macOS;` por `Mac OS X;` (por ejemplo `<Mac15,7> <Mac OS X;27.0;26A5378j> <com.apple.AuthKit/1 (com.apple.akd/1.0)>`) → **Save Overrides** → **Reset adi.pb** con *Keep header customizations* → cierra e inicia sesión. Este cambio sí quitó el 503 en la prueba. Fuente: [SideStore #1745](https://github.com/SideStore/SideStore/issues/1745).
+- **`environment mismatch (-29004)`**: sin solución confirmada. Una posible causa es que *Client Info* diga un Mac nuevo y *User Agent* uno de 2016 (`CFNetwork/808.1.4`). Un arreglo publicado en [SideStore #1765](https://github.com/SideStore/SideStore/issues/1765) usa los dos coherentes: *Client Info* `<MacBookPro17,1> <Mac OS X;27.2.1;26B131> <com.apple.AuthKit/1 (com.apple.akd/1.0)>` y *User Agent* `akd/1.0 CFNetwork/3896.200.61 Darwin/27.2.0`. No está probado aquí. Si sigue fallando, usa el plan B.
+
+**Plan B: instalar SocialLite con iloader desde el PC.** iloader inicia sesión con tu Apple ID aunque SideStore no pueda. Con el iPhone conectado y seleccionado en iloader → **Import IPA** → elige `SocialLite.ipa` (descárgala antes en el PC desde el enlace fijo) → espera *Sign & Install App* en verde. La desventaja: no se renueva sola. Cada 7 días conecta el cable y repite **Import IPA** con el mismo archivo; los ajustes y la sesión de Instagram se mantienen. SideStore puede quedar instalada para reintentar cuando la corrijan, pero ocupa uno de los 3 espacios de apps; si no la usas, bórrala.
+
+**Cada semana:** con WireGuard encendida y Wi-Fi, SideStore renueva en segundo plano. Para ir a la segura, ábrelo una vez por semana → **My Apps** → **Refresh All**. Ahí mismo se ven los días que le quedan a cada app.
+
+**Para actualizar SocialLite** cuando haya una versión nueva: descarga de nuevo el enlace fijo e instálalo encima desde **My Apps → +** (o con **Import IPA** en iloader, si usas el plan B).
 
 **Si la renovación falla:**
 
-- Revisa que estén encendidos el Wi-Fi y LocalDevVPN, y apaga cualquier bloqueador de anuncios por DNS.
-- Cierra y vuelve a abrir SideStore y LocalDevVPN.
+- Revisa que estén encendidos el Wi-Fi y el túnel de WireGuard (y *Start EMProxy* en SideStore), y apaga cualquier bloqueador de anuncios por DNS.
+- Cierra y vuelve a abrir SideStore y WireGuard.
 - Si sigue fallando, rehaz la llave con el cable: en iloader → **Delete Stored Pairing**, acepta *Confiar* en el iPhone → **Manage Pairing File** → **Place**. La llave puede vencer al actualizar o restablecer el iPhone, y a veces sin razón aparente.
 - Hay un reporte abierto de un error de SideStore en iOS 26.4.1 (*could not determine the device's UDID*) que no se arregla rehaciendo la llave. Si te pasa, usa Sideloadly (sección 3.4) mientras lo corrigen.
 
@@ -260,7 +273,7 @@ sociallite/
 | Rojo en **Autoprueba del filtro en WebKit** | El filtro no corrió bien dentro del WebView del simulador. El registro lista qué revisión falló. |
 | iloader o Sideloadly no ven el iPhone | Falta *Apple Mobile Device Service*: sección 3.1. Usa un cable de datos, desbloquea el iPhone y acepta *Confiar*. |
 | No aparece *Modo de desarrollador* | Aparece recién después de instalar la primera app con iloader, SideStore o Sideloadly. |
-| *"SocialLite ya no está disponible"* | Venció la firma de 7 días. Con SideStore: enciende LocalDevVPN → SideStore → **My Apps** → **Refresh All**. Con Sideloadly: vuelve a instalar la `.ipa` (sección 3.4). |
+| *"SocialLite ya no está disponible"* | Venció la firma de 7 días. Con SideStore: enciende el túnel de WireGuard → SideStore → **My Apps** → **Refresh All**. Con el plan B de iloader: cable → **Import IPA** (sección 3.2). Con Sideloadly: vuelve a instalar la `.ipa` (sección 3.4). |
 | Te dice que llegaste al máximo de apps | Un Apple ID gratis permite 3 apps a la vez (SideStore cuenta como una) y 10 instalaciones nuevas por semana. Borra una o espera. |
 | Se cerró la sesión de Instagram | Vuelve a iniciar sesión dentro de SocialLite. El login y la verificación en dos pasos nunca se bloquean, ni con el tiempo agotado. |
 | Se cuela publicidad, una sugerencia o un reel | Instagram cambió un texto: sección 8. |
