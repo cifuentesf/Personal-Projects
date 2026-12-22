@@ -17,7 +17,8 @@ on:
 jobs:
   extension:
     name: Pruebas y paquetes
-    runs-on: ubuntu-latest
+    # Fijo en 24.04: en ubuntu-latest (26.04) Playwright 1.56 no puede instalar Chromium.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: sociallite
