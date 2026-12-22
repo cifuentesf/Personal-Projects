@@ -9,7 +9,7 @@ Hay dos partes que comparten el mismo filtro, [`shared/filter.js`](shared/filter
 
 Todo funciona en local: no hay servidor, cuentas propias, analítica ni telemetría. Lo único que sale del teléfono o del navegador es el tráfico normal hacia Instagram.
 
-> Esta guía es para Windows, sin Mac. La app de iPhone se compila en GitHub Actions y se instala con Sideloadly.
+> Esta guía es para Windows, sin Mac. La app de iPhone se compila en GitHub Actions y se instala con SideStore (se renueva sola) o con Sideloadly.
 
 ---
 
@@ -34,7 +34,7 @@ Todo funciona en local: no hay servidor, cuentas propias, analítica ni telemetr
 
 El proyecto vive en la carpeta `sociallite/` del repositorio público [cifuentesf/Personal-Projects](https://github.com/cifuentesf/Personal-Projects). La CI está en `.github/workflows/`, en la raíz, porque GitHub solo lee los workflows desde ahí:
 
-- `sociallite-ios.yml`: pruebas → autoprueba en el simulador de iPhone → `SocialLite.ipa` sin firmar.
+- `sociallite-ios.yml`: pruebas → autoprueba en el simulador de iPhone → `SocialLite.ipa` sin firmar, publicada en un enlace fijo (sección 2).
 - `sociallite-extension.yml`: pruebas → revisión de Mozilla (`web-ext lint`) → prueba en Chromium → paquetes de la extensión.
 
 Se ejecutan solos con cada `push` que toque `sociallite/`. Como el repositorio es **público**, los minutos de macOS son gratis. En un repositorio privado, cada minuto de macOS cuenta como 10.
@@ -64,53 +64,87 @@ Se mantiene la subcarpeta `sociallite/` para que los workflows funcionen tal cua
 
 ## 2. Descargar la app (`SocialLite.ipa`)
 
-1. Entra a **Actions** en GitHub → **sociallite-ios** → la ejecución más reciente con ✔ verde.
-2. Abajo, en **Artifacts**, descarga **SocialLite-ipa**. Llega un `.zip`: descomprímelo y queda `SocialLite.ipa`.
-3. Los artefactos duran 30 días. Si ya expiró: **Actions → sociallite-ios → Run workflow** y espera unos 10 minutos.
+**Enlace fijo:** <https://github.com/cifuentesf/Personal-Projects/releases/download/sociallite-ios/SocialLite.ipa>
 
-El artefacto **SocialLite-capturas** trae una captura de la app abriendo en el simulador.
+- No vence y no pide iniciar sesión en GitHub. Sirve desde el PC o directo desde el iPhone: en Safari, el archivo queda en *Archivos → Descargas*.
+- Siempre trae la última versión: la CI lo reemplaza cada vez que cambia `main`. La fecha y el commit de la versión están en el [Release *SocialLite para iPhone*](https://github.com/cifuentesf/Personal-Projects/releases/tag/sociallite-ios).
+- También queda en **Actions → sociallite-ios →** la ejecución más reciente → **Artifacts → SocialLite-ipa**. Ahí dura 30 días, y trae además una captura de la app abriendo en el simulador (**SocialLite-capturas**).
 
 ---
 
 ## 3. Instalar en el iPhone desde Windows
 
-### 3.1 Programas en el PC
+Con un Apple ID gratis, toda app instalada así se apaga a los **7 días** y muestra *"SocialLite ya no está disponible"*. No se pierde nada: hay que renovar la firma. Hay dos caminos:
 
-1. **iTunes de la web de Apple, no de Microsoft Store.** Las versiones de Microsoft Store de iTunes, *Dispositivos Apple* y *Apple Music* no instalan el servicio **Apple Mobile Device Service**, y sin él ni Sideloadly ni AltServer ven el iPhone. En PowerShell **como administrador**:
-   ```powershell
-   # Quita iTunes, Dispositivos Apple y Apple Music de Microsoft Store (no toca el iPhone)
-   Get-AppxPackage *AppleInc* | Remove-AppxPackage
-   # Instala iTunes de la web de Apple, que trae el servicio
-   winget install --id Apple.iTunes --source winget --exact --accept-package-agreements --accept-source-agreements
-   Start-Service "Apple Mobile Device Service" -ErrorAction SilentlyContinue
-   Get-Service "Apple Mobile Device Service"
-   ```
-   Tiene que decir `Running`. Si `winget` falla, instala iTunes a mano desde <https://www.apple.com/itunes/download/win64> y repite las dos últimas líneas. Reinicia el PC.
-2. **iCloud**, también la versión de la web de Apple. Sideloadly lo pide para iniciar sesión con el Apple ID. Si ya tienes iCloud instalado y no es de Microsoft Store, sirve.
-3. **Sideloadly**, desde <https://sideloadly.io>.
+| | SideStore (recomendado) | Sideloadly |
+|---|---|---|
+| Renovar cada 7 días | Solo, desde el iPhone por Wi-Fi | A mano con el PC, o con el PC prendido en la misma red |
+| Configuración | Una vez con el PC (unos 15 minutos) | Más simple |
+| Apps a la vez con un Apple ID gratis | 3, y SideStore ocupa una: queda SideStore + SocialLite + *Al día* | 3 |
 
-### 3.2 Instalar con Sideloadly
+### 3.1 iTunes en el PC (para los dos caminos)
 
-1. Conecta el iPhone por cable, desbloquéalo y acepta **Confiar en este computador**.
-2. Abre Sideloadly. Arriba debe aparecer tu iPhone.
-3. Arrastra `SocialLite.ipa` a la ventana.
-4. Escribe un **Apple ID**. Se recomienda una cuenta secundaria, solo para esto: Sideloadly la usa para firmar la app.
-5. Presiona **Start** e ingresa la contraseña y el código de verificación si te los pide.
+**iTunes de la web de Apple, no de Microsoft Store.** Las versiones de Microsoft Store de iTunes, *Dispositivos Apple* y *Apple Music* no instalan el servicio **Apple Mobile Device Service**, y sin él ningún programa ve el iPhone. En PowerShell **como administrador**:
 
-Con un Apple ID gratis puedes tener **3 apps** instaladas así al mismo tiempo; la app *Al día* también cuenta.
+```powershell
+# Quita iTunes, Dispositivos Apple y Apple Music de Microsoft Store (no toca el iPhone)
+Get-AppxPackage *AppleInc* | Remove-AppxPackage
+# Instala iTunes de la web de Apple, que trae el servicio
+winget install --id Apple.iTunes --source winget --exact --accept-package-agreements --accept-source-agreements
+Start-Service "Apple Mobile Device Service" -ErrorAction SilentlyContinue
+Get-Service "Apple Mobile Device Service"
+```
 
-### 3.3 Configurar el iPhone
+Tiene que decir `Running`. Si `winget` falla, instala iTunes a mano desde <https://www.apple.com/itunes/download/win64> y repite las dos últimas líneas. Reinicia el PC.
 
-1. *Ajustes → Privacidad y seguridad → **Modo de desarrollador*** → activar y reiniciar. Esta opción aparece recién después de instalar la app.
+### 3.2 Camino recomendado: SideStore (se renueva sola)
+
+SideStore es una app que queda en el iPhone y vuelve a firmar tus apps por Wi-Fi, sin el PC. Se instala con **iloader**, un programa para Windows que además deja lista la "llave de emparejamiento" (*pairing file*) que SideStore necesita.
+
+**Una sola vez:**
+
+1. **En el iPhone:** instala **LocalDevVPN** desde el App Store. Es una VPN que funciona solo dentro del teléfono: SideStore la usa para hablar con el propio iPhone, y tiene que estar encendida cada vez que SideStore instala o renueva algo.
+2. **Si ya tenías SocialLite instalada con Sideloadly, bórrala** (mantén presionado el ícono → *Eliminar app*). Así no quedan dos copias ni se pasa del límite de 3 apps. Vas a tener que volver a iniciar sesión en Instagram, y los ajustes vuelven a los valores por defecto.
+3. **En el PC:** descarga iloader desde <https://github.com/nab138/iloader/releases> (el `.msi`). Según su autor, ese repositorio y iloader.app son las únicas descargas oficiales. No funciona en Windows de 32 bits ni en Windows 10 para ARM.
+4. Conecta el iPhone por cable, desbloquéalo y acepta **Confiar en este computador**.
+5. Abre iloader → **inicia sesión con tu Apple ID** (puede ser el mismo secundario de siempre) → elige **Install SideStore**.
+6. En iloader → **Manage Pairing File** → **Place** al lado de *SideStore*. Espera el mensaje verde de que quedó instalado.
+7. En el iPhone, si es la primera vez que instalas una app así, activa el **Modo de desarrollador** y **confía** en tu Apple ID (sección 3.3).
+8. Abre **LocalDevVPN** y enciéndela. Después abre **SideStore** e inicia sesión con el mismo Apple ID si te lo pide.
+9. **Instala SocialLite:** en Safari del iPhone abre el [enlace fijo](https://github.com/cifuentesf/Personal-Projects/releases/download/sociallite-ios/SocialLite.ipa) y descarga el archivo. En SideStore → **My Apps** → **+** → elige `SocialLite.ipa` en *Descargas*.
+
+Si quieres que *Al día* también se renueve sola, instálala de la misma forma desde SideStore.
+
+**Cada semana:** con LocalDevVPN encendida y Wi-Fi, SideStore renueva en segundo plano. Para ir a la segura, ábrelo una vez por semana → **My Apps** → **Refresh All**. Ahí mismo se ven los días que le quedan a cada app.
+
+**Para actualizar SocialLite** cuando haya una versión nueva: descarga de nuevo el enlace fijo e instálalo encima desde **My Apps → +**.
+
+**Si la renovación falla:**
+
+- Revisa que estén encendidos el Wi-Fi y LocalDevVPN, y apaga cualquier bloqueador de anuncios por DNS.
+- Cierra y vuelve a abrir SideStore y LocalDevVPN.
+- Si sigue fallando, rehaz la llave con el cable: en iloader → **Delete Stored Pairing**, acepta *Confiar* en el iPhone → **Manage Pairing File** → **Place**. La llave puede vencer al actualizar o restablecer el iPhone, y a veces sin razón aparente.
+- Hay un reporte abierto de un error de SideStore en iOS 26.4.1 (*could not determine the device's UDID*) que no se arregla rehaciendo la llave. Si te pasa, usa Sideloadly (sección 3.4) mientras lo corrigen.
+
+### 3.3 Configurar el iPhone (después de la primera instalación)
+
+1. *Ajustes → Privacidad y seguridad → **Modo de desarrollador*** → activar y reiniciar. Esta opción aparece recién después de instalar la primera app así.
 2. *Ajustes → General → **VPN y gestión de dispositivos*** → tu Apple ID → **Confiar**.
 3. Abre SocialLite e inicia sesión en Instagram. La sesión queda guardada solo dentro de la app.
 
-### 3.4 Renovar cada 7 días
+### 3.4 Camino alternativo: Sideloadly
 
-Con un Apple ID gratis, la firma dura 7 días. Pasado ese plazo la app no abre (no se pierde nada).
+1. Además de iTunes, instala **iCloud** de la web de Apple (si ya lo tienes y no es de Microsoft Store, sirve) y **Sideloadly** desde <https://sideloadly.io>.
+2. Conecta el iPhone por cable, desbloquéalo y acepta **Confiar en este computador**.
+3. Abre Sideloadly. Arriba debe aparecer tu iPhone.
+4. Arrastra `SocialLite.ipa` a la ventana.
+5. Escribe tu **Apple ID** (se recomienda una cuenta secundaria, solo para esto) y presiona **Start**. Ingresa la contraseña y el código de verificación si te los pide.
+6. La primera vez, configura el iPhone (sección 3.3).
 
-- **Automático:** en Sideloadly activa el *auto-refresh*, deja Sideloadly abierto en el PC y el iPhone en la misma red Wi-Fi. En iTunes, con el iPhone conectado, activa *Sincronizar con este iPhone por Wi-Fi*.
+**Renovar cada 7 días:**
+
 - **A mano:** conecta el cable y vuelve a instalar el mismo `.ipa` con el mismo Apple ID. Los ajustes y la sesión se mantienen.
+- **Automático:** en Sideloadly activa el *auto-refresh* y déjalo abierto en el PC, con el iPhone en la misma red Wi-Fi. En iTunes, con el iPhone conectado, activa *Sincronizar con este iPhone por Wi-Fi*.
 
 ---
 
@@ -189,7 +223,7 @@ Si se cuela publicidad o una sugerencia, o si Reels vuelve a aparecer:
 2. Agrega el texto nuevo (en minúsculas) y un caso en [`tests/filter.test.mjs`](tests/filter.test.mjs) con el HTML que viste.
 3. `npm test` debe quedar en verde.
 4. Regenera el filtro de la app: `py scripts\embed_filter.py` (escribe `ios/SocialLite/Sources/FilterScript.swift`, que no se edita a mano).
-5. `git add`, `git commit` y `git push`. La CI arma una `.ipa` y una extensión nuevas. La `.ipa` se instala encima de la anterior con Sideloadly, sin perder nada.
+5. `git add`, `git commit` y `git push`. La CI arma una `.ipa` y una extensión nuevas. La `.ipa` nueva queda en el enlace fijo (sección 2) y se instala encima de la anterior con SideStore o Sideloadly, sin perder nada.
 
 Para probar la extensión en Chromium con un Instagram simulado (sin conectarse al real):
 
@@ -224,10 +258,10 @@ sociallite/
 | Rojo en **FilterScript.swift igual a shared/filter.js** | Editaste `filter.js` sin regenerar: `py scripts\embed_filter.py`, commit y push. |
 | Rojo en **Compilar** | Error de Swift: abre el paso y busca la línea `error:`. |
 | Rojo en **Autoprueba del filtro en WebKit** | El filtro no corrió bien dentro del WebView del simulador. El registro lista qué revisión falló. |
-| Sideloadly no ve el iPhone | Falta *Apple Mobile Device Service*: sección 3.1. Usa un cable de datos, desbloquea el iPhone y acepta *Confiar*. |
-| No aparece *Modo de desarrollador* | Aparece recién después de instalar la app con Sideloadly. |
-| La app no abre después de 7 días | Venció la firma: vuelve a instalar la `.ipa` con Sideloadly (sección 3.4). |
-| Sideloadly dice que llegaste al máximo de apps | Un Apple ID gratis permite 3 apps a la vez y 10 instalaciones nuevas por semana. Borra una o espera. |
+| iloader o Sideloadly no ven el iPhone | Falta *Apple Mobile Device Service*: sección 3.1. Usa un cable de datos, desbloquea el iPhone y acepta *Confiar*. |
+| No aparece *Modo de desarrollador* | Aparece recién después de instalar la primera app con iloader, SideStore o Sideloadly. |
+| *"SocialLite ya no está disponible"* | Venció la firma de 7 días. Con SideStore: enciende LocalDevVPN → SideStore → **My Apps** → **Refresh All**. Con Sideloadly: vuelve a instalar la `.ipa` (sección 3.4). |
+| Te dice que llegaste al máximo de apps | Un Apple ID gratis permite 3 apps a la vez (SideStore cuenta como una) y 10 instalaciones nuevas por semana. Borra una o espera. |
 | Se cerró la sesión de Instagram | Vuelve a iniciar sesión dentro de SocialLite. El login y la verificación en dos pasos nunca se bloquean, ni con el tiempo agotado. |
 | Se cuela publicidad, una sugerencia o un reel | Instagram cambió un texto: sección 8. |
 | Subí el límite y sigo bloqueado | Es a propósito: subirlo rige desde mañana. Bajarlo aplica de inmediato. |

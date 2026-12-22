@@ -1,8 +1,10 @@
 name: sociallite-ios
 
 # Compila SocialLite para iPhone sin Mac: pruebas del filtro, autoprueba en el simulador
-# y un .ipa sin firmar (la firma la pone Sideloadly en Windows con tu Apple ID).
-# Si el artefacto ya expiró: Actions → sociallite-ios → Run workflow.
+# y un .ipa sin firmar (la firma la pone SideStore o Sideloadly con tu Apple ID).
+# Desde main (o al correrlo a mano) la .ipa también queda en el Release «sociallite-ios»,
+# con un enlace fijo que no vence:
+# https://github.com/cifuentesf/Personal-Projects/releases/download/sociallite-ios/SocialLite.ipa
 
 on:
   push:
@@ -39,6 +41,8 @@ jobs:
     needs: test-filter
     runs-on: macos-15
     timeout-minutes: 45
+    permissions:
+      contents: write  # solo para actualizar el Release con la .ipa
     defaults:
       run:
         working-directory: sociallite/ios
@@ -122,3 +126,25 @@ jobs:
           name: SocialLite-ipa
           path: sociallite/ios/SocialLite.ipa
           retention-days: 30
+
+      # Enlace fijo para bajar la .ipa desde el iPhone o el PC, sin iniciar sesión en GitHub
+      # y sin que expire. Se reemplaza en cada compilación; los PR nunca publican.
+      - name: Publicar la .ipa en el Release fijo
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG=sociallite-ios
+          FECHA=$(date -u +%Y-%m-%d)
+          NOTAS="SocialLite para iPhone, compilada el $FECHA desde ${GITHUB_SHA::7} (${GITHUB_REF_NAME}).
+
+          Descarga: https://github.com/${GH_REPO}/releases/download/${TAG}/SocialLite.ipa
+
+          Sin firmar: se instala con SideStore o Sideloadly (instrucciones en sociallite/README.md)."
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "SocialLite para iPhone" \
+              --notes "$NOTAS" --latest=false
+          fi
+          gh release upload "$TAG" SocialLite.ipa --clobber
+          gh release edit "$TAG" --notes "$NOTAS"
